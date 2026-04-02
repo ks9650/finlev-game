@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinLev Pro 2.0 — Capital Structure Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--panel:#0f1320;--card:#151b2e;--card2:#1a2240;--border:#232d4a;
+  --a1:#f7c948;--a2:#3ee8b5;--a3:#ff6b6b;--a4:#7b8cff;--a5:#ff9f43;--a6:#c084fc;
+  --text:#dde6ff;--muted:#6a7699;--green:#3ee8b5;--red:#ff6b6b;--yellow:#f7c948;
+  --purple:#c084fc;--blue:#7b8cff;--orange:#ff9f43;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* STARS */
+#stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d,3s) infinite alternate;opacity:var(--op,.5)}
+@keyframes twinkle{from{opacity:var(--op)}to{opacity:.05}}
+
+/* GRID LINES bg */
+body::before{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background-image:
+    linear-gradient(rgba(123,140,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(123,140,255,.03) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0
+}
+
+#app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 16px 60px}
+
+/* SCREEN SYSTEM */
+.screen{display:none;animation:fadeUp .45s cubic-bezier(.22,1,.36,1)}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+
+/* TOP NAV */
+.top-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 0 10px;position:sticky;top:0;z-index:50;
+  background:linear-gradient(var(--bg) 80%,transparent);
+}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;
+  background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+.level-pills{display:flex;gap:6px}
+.lpill{
+  padding:5px 14px;border-radius:20px;font-size:.72rem;font-family:'Syne',sans-serif;
+  font-weight:700;border:1.5px solid var(--border);background:var(--panel);
+  color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap
+}
+.lpill.done{border-color:var(--a2);color:var(--a2)}
+.lpill.active{background:var(--a1);color:#000;border-color:var(--a1)}
+.lpill.locked{opacity:.4;cursor:default}
+
+/* PROGRESS */
+.prog-wrap{margin:8px 0 24px}
+.prog-track{height:5px;background:var(--border);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .7s cubic-bezier(.4,0,.2,1)}
+.prog-labels{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);font-family:'DM Mono',monospace;margin-top:5px}
+
+/* GAME LOGO */
+.game-logo{text-align:center;padding:28px 0 8px}
+.game-logo .badge{display:inline-block;background:linear-gradient(135deg,var(--a1),var(--a2));color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.68rem;letter-spacing:3px;padding:3px 14px;border-radius:20px;text-transform:uppercase;margin-bottom:10px}
+.game-logo h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.8rem,5vw,3rem);background:linear-gradient(135deg,var(--a1) 0%,var(--a2) 55%,var(--a4) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+.game-logo p{color:var(--muted);font-size:.88rem;margin-top:6px}
+
+/* LEVEL BADGE HERO */
+.level-hero{
+  background:linear-gradient(135deg,#161f3a,#0f1520);
+  border:1px solid var(--border);border-radius:22px;padding:24px 28px;
+  margin-bottom:20px;position:relative;overflow:hidden
+}
+.level-hero::after{
+  content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;
+  border-radius:50%;pointer-events:none
+}
+.lh-tag{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:.72rem;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:10px}
+.lh-tag .dot{width:7px;height:7px;border-radius:50%}
+.level-hero h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:4px}
+.level-hero .sub{color:var(--muted);font-size:.85rem;margin-bottom:12px}
+.level-hero .desc{font-size:.9rem;line-height:1.6}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:18px;box-shadow:0 6px 32px rgba(0,0,0,.35)}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* FORM */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.form-group input,.form-group select{width:100%;background:var(--panel);border:1.5px solid var(--border);border-radius:12px;padding:12px 15px;color:var(--text);font-family:'Nunito',sans-serif;font-size:.95rem;outline:none;transition:border-color .25s}
+.form-group input:focus,.form-group select:focus{border-color:var(--a2);box-shadow:0 0 0 3px rgba(62,232,181,.1)}
+.form-group input::placeholder{color:var(--muted)}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:13px 28px;border-radius:13px;font-size:.9rem;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;border:none;transition:all .22s}
+.btn-primary{background:linear-gradient(135deg,var(--a1),#e5a800);color:#000}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(247,201,72,.3)}
+.btn-secondary{background:var(--panel);color:var(--text);border:1.5px solid var(--border)}
+.btn-secondary:hover{border-color:var(--a4)}
+.btn-success{background:linear-gradient(135deg,var(--a2),#1db88a);color:#000}
+.btn-success:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(62,232,181,.25)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* METRICS GRID */
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px}
+.mc{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:13px;text-align:center}
+.mc .lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.mc .val{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:700}
+.mc.g .val{color:var(--green)}.mc.y .val{color:var(--yellow)}.mc.r .val{color:var(--red)}.mc.p .val{color:var(--purple)}.mc.b .val{color:var(--blue)}.mc.o .val{color:var(--orange)}
+
+/* P&L TABLE */
+.plt{width:100%;border-collapse:collapse}
+.plt tr td{padding:9px 12px;font-size:.88rem;border-bottom:1px solid rgba(255,255,255,.035)}
+.plt tr td:first-child{color:var(--muted)}
+.plt tr td:last-child{text-align:right;font-family:'DM Mono',monospace;font-weight:500}
+.plt .rt td{font-weight:900;font-size:.95rem;color:var(--a1);border-top:2px solid var(--border);border-bottom:none;padding-top:12px}
+.plt .re td{color:var(--a2);font-weight:700}
+.plt .reat td{color:var(--green);font-weight:900}
+.plt .reps td{color:var(--purple);font-weight:900}
+.plt .rneg td{color:var(--red)}
+.plt .rdiv td{border-top:1px dashed var(--border);padding-top:10px}
+
+/* SLIDER */
+.sw{margin:20px 0}
+.sw .slbl{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.sw .slbl span{color:var(--a1);font-family:'DM Mono',monospace;font-size:.95rem}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:10px;background:linear-gradient(90deg,var(--a2) var(--pct,50%),var(--border) var(--pct,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--a1);border:3px solid var(--bg);cursor:pointer;box-shadow:0 0 0 3px rgba(247,201,72,.22)}
+.sticks{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:4px}
+
+/* INSIGHT */
+.ins{border-radius:13px;padding:14px 18px;margin-bottom:12px;font-size:.88rem;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.ins.info{background:rgba(123,140,255,.1);border:1px solid rgba(123,140,255,.28)}
+.ins.warn{background:rgba(247,201,72,.08);border:1px solid rgba(247,201,72,.28)}
+.ins.ok{background:rgba(62,232,181,.08);border:1px solid rgba(62,232,181,.28)}
+.ins.bad{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.28)}
+.ins .ico{font-size:1.2rem;flex-shrink:0;margin-top:1px}
+
+/* FORMULA BOX */
+.fbox{background:var(--panel);border-left:4px solid var(--a2);border-radius:0 12px 12px 0;padding:13px 17px;font-family:'DM Mono',monospace;font-size:.82rem;margin:12px 0;color:var(--a2);line-height:1.8}
+
+/* HIGHLIGHT */
+.hl{background:linear-gradient(135deg,rgba(247,201,72,.07),rgba(62,232,181,.05));border:1px solid rgba(247,201,72,.18);border-radius:13px;padding:16px;margin:14px 0;font-size:.88rem;line-height:1.6}
+
+/* CAPITAL STRUCTURE BUILDER */
+.csb{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+@media(max-width:600px){.csb{grid-template-columns:1fr}}
+.csb-col{background:var(--panel);border:1.5px solid var(--border);border-radius:16px;padding:18px}
+.csb-col h4{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:14px}
+.debt-bar-wrap{margin:14px 0}
+.debt-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.debt-bar{height:28px;border-radius:10px;display:flex;overflow:hidden;position:relative}
+.debt-seg{display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;font-family:'DM Mono',monospace;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.debt-seg.d{background:linear-gradient(90deg,var(--a3),#c94040)}
+.debt-seg.e{background:linear-gradient(90deg,var(--a2),#1db88a)}
+
+/* COMPARISON TABLE */
+.ctbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.ctbl th{background:var(--panel);padding:10px 14px;font-family:'Syne',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:.5px;text-align:right;border-bottom:2px solid var(--border)}
+.ctbl th:first-child{text-align:left}
+.ctbl td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.035);text-align:right;font-family:'DM Mono',monospace}
+.ctbl td:first-child{text-align:left;color:var(--muted);font-family:'Nunito',sans-serif}
+.ctbl .thead{background:rgba(255,255,255,.02)}
+.ctbl .thighlight td{color:var(--a1);font-weight:700}
+.ctbl .troe td:last-child,.ctbl .troe td:nth-child(2),.ctbl .troe td:nth-child(3){font-weight:700}
+.ctbl tr.winner td{background:rgba(62,232,181,.06)}
+
+/* WACC SECTION */
+.wacc-panel{background:linear-gradient(135deg,#1a2240,#111828);border:1.5px solid var(--border);border-radius:20px;padding:24px;margin-bottom:18px}
+.wacc-display{font-family:'DM Mono',monospace;font-size:2.5rem;font-weight:700;text-align:center;padding:20px;background:var(--panel);border-radius:14px;border:1px solid var(--border);margin:14px 0}
+.cost-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.cost-item:last-child{border-bottom:none}
+.cost-item .name{color:var(--muted)}
+.cost-item .formula{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--blue)}
+.cost-item .value{font-family:'DM Mono',monospace;font-weight:700;font-size:1rem}
+
+/* SCENARIO TABS */
+.stabs{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap}
+.stab{padding:7px 16px;border-radius:10px;font-size:.78rem;font-family:'Syne',sans-serif;font-weight:700;border:1.5px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;transition:all .2s}
+.stab.active{background:var(--a1);color:#000;border-color:var(--a1)}
+
+/* QUIZ */
+.qopt{background:var(--panel);border:1.5px solid var(--border);border-radius:11px;padding:12px 16px;margin-bottom:9px;cursor:pointer;transition:all .2s;font-size:.9rem;display:flex;gap:9px;align-items:center}
+.qopt:hover{border-color:var(--a4)}
+.qopt.correct{border-color:var(--green);background:rgba(62,232,181,.09)}
+.qopt.wrong{border-color:var(--red);background:rgba(255,107,107,.09)}
+.qopt .ql{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:700;font-size:.75rem;flex-shrink:0}
+
+/* ROE CARDS */
+.roe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+@media(max-width:600px){.roe-grid{grid-template-columns:1fr}}
+.roe-card{border-radius:15px;padding:18px;text-align:center;border:1.5px solid var(--border);background:var(--panel);transition:all .3s}
+.roe-card h4{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;margin-bottom:10px}
+.roe-card .big{font-family:'DM Mono',monospace;font-size:1.6rem;font-weight:700;margin:8px 0}
+.roe-card.best{border-color:var(--green);background:rgba(62,232,181,.07)}
+.roe-card.best h4{color:var(--green)}
+.roe-card.mid{border-color:var(--yellow)}
+.roe-card.mid h4{color:var(--yellow)}
+.roe-card.worst{border-color:var(--red);background:rgba(255,107,107,.05)}
+.roe-card.worst h4{color:var(--red)}
+.roe-badge{display:inline-block;font-size:.65rem;padding:2px 10px;border-radius:20px;font-weight:800;margin-top:6px}
+
+/* SCOREBOARD */
+.scoreboard{background:linear-gradient(135deg,#1a2240,#0f1520);border:2px solid var(--a1);border-radius:22px;padding:28px;text-align:center;margin-bottom:20px}
+.scoreboard h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;color:var(--a1)}
+
+/* DECISION CARD */
+.dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.dc{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:14px}
+.dc .q{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.dc .a{font-size:.88rem;font-weight:700}
+
+/* LEV BAR */
+.lb-wrap{margin:8px 0}
+.lb-lbl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:3px}
+.lb{height:9px;background:var(--border);border-radius:10px;overflow:hidden}
+.lb-fill{height:100%;border-radius:10px;transition:width .7s ease}
+
+/* WACC dial */
+.wacc-dial-wrap{display:flex;justify-content:center;margin:16px 0}
+.wacc-dial{width:160px;height:160px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'DM Mono',monospace;position:relative}
+.wacc-dial::before{content:'';position:absolute;inset:0;border-radius:50%;border:6px solid var(--border)}
+.wacc-dial::after{content:'';position:absolute;inset:0;border-radius:50%;border:6px solid transparent;border-top-color:var(--a2);transform:rotate(var(--rot,0deg));transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.wacc-dial .wnum{font-size:1.8rem;font-weight:700;color:var(--a2)}
+.wacc-dial .wlbl{font-size:.68rem;color:var(--muted)}
+
+@media(max-width:640px){.card{padding:16px}.btn{padding:11px 18px;font-size:.85rem}}
+@media print{#stars,body::before{display:none}body{background:white;color:black}.btn{display:none}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="app">
+
+<!-- TOP NAV -->
+<div class="top-nav">
+  <div class="nav-logo">FinLev Pro™ 2.0</div>
+  <div class="level-pills">
+    <div class="lpill locked" id="pill-reg" onclick="navTo('reg')">🎓 Reg</div>
+    <div class="lpill locked" id="pill-l1" onclick="navToLevel(1)">📦 L1</div>
+    <div class="lpill locked" id="pill-l2" onclick="navToLevel(2)">⚡ L2</div>
+    <div class="lpill locked" id="pill-l3" onclick="navToLevel(3)">💎 L3</div>
+    <div class="lpill locked" id="pill-fin" onclick="navTo('final')">🏆 End</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="prog-wrap">
+  <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="prog-labels"><span id="prog-step">Registration</span><span id="prog-pct">0%</span></div>
+</div>
+
+<!-- ══════════ SCREEN: REGISTRATION ══════════ -->
+<div id="s-reg" class="screen active">
+  <div class="game-logo">
+    <div class="badge">📊 3-Level Capital Structure Simulation</div>
+    <h1>FinLev Pro™ 2.0</h1>
+    <p>Operating Leverage → Financial Leverage → Cost of Capital 🚀</p>
+  </div>
+  <div class="card">
+    <div class="card-title">🎓 Student Registration</div>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:20px">You will play as CFO of <strong style="color:var(--a1)">NovaTech Industries Ltd.</strong> — navigating three levels of financial decision-making</p>
+    <div class="form-group"><label>👤 Full Name</label><input id="r-name" placeholder="e.g. Ananya Mehta" type="text"></div>
+    <div class="form-group"><label>🔢 Roll Number</label><input id="r-roll" placeholder="e.g. MBA-2025-047" type="text"></div>
+    <div class="form-group"><label>📧 Email Address</label><input id="r-email" placeholder="e.g. ananya@college.edu" type="email"></div>
+    <div class="hl">
+      🗺️ <strong>Your Journey:</strong><br>
+      <strong style="color:var(--a1)">Level 1</strong> — Sales & Production → How units affect every P&amp;L line down to EPS<br>
+      <strong style="color:var(--a2)">Level 2</strong> — Capital Structure → Choose Debt:Equity ratio → see ROE &amp; EPS across 3 EBIT scenarios<br>
+      <strong style="color:var(--purple)">Level 3</strong> — Cost of Capital → Understand WACC and the optimal capital structure
+    </div>
+    <button class="btn btn-primary" onclick="register()" style="width:100%">🚀 Begin My CFO Journey</button>
+  </div>
+</div>
+
+<!-- ══════════ LEVEL 1 ══════════ -->
+<div id="s-l1" class="screen">
+
+  <div class="level-hero" style="border-color:#f7c94844">
+    <div class="lh-tag"><div class="dot" style="background:var(--a1)"></div>LEVEL 1 OF 3</div>
+    <h2 style="color:var(--a1)">📦 Operating Leverage Lab</h2>
+    <div class="sub">NovaTech Industries — Production & P&L Simulator</div>
+    <div class="desc">Drag the slider to change units produced. Watch how <strong>every single line</strong> of the P&L responds — from Sales all the way to EPS. Discover break-even, contribution mechanics &amp; operating leverage in action.</div>
+  </div>
+
+  <!-- Company params -->
+  <div class="card">
+    <div class="card-title">🏭 NovaTech Production Parameters</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px">
+      <div class="mc y"><div class="lbl">Selling Price</div><div class="val">₹500/unit</div></div>
+      <div class="mc b"><div class="lbl">Variable Cost</div><div class="val">₹300/unit</div></div>
+      <div class="mc g"><div class="lbl">Contribution</div><div class="val">₹200/unit</div></div>
+      <div class="mc o"><div class="lbl">Fixed Costs</div><div class="val">₹8,00,000</div></div>
+      <div class="mc r"><div class="lbl">Interest</div><div class="val">₹2,00,000</div></div>
+      <div class="mc p"><div class="lbl">Tax Rate</div><div class="val">30%</div></div>
+      <div class="mc b"><div class="lbl">Shares</div><div class="val">1,00,000</div></div>
+    </div>
+    <div class="fbox">
+      Sales − Variable Costs = <strong>Contribution Margin</strong><br>
+      Contribution − Fixed Costs = <strong>EBIT</strong> ← Operating Leverage here<br>
+      EBIT − Interest = EBT → Tax → EAT → <strong>EPS = EAT ÷ Shares</strong>
+    </div>
+  </div>
+
+  <!-- MAIN SIMULATOR -->
+  <div class="card">
+    <div class="card-title">🎛️ Live P&L Simulator</div>
+    <div class="sw">
+      <div class="slbl">📦 Units Produced &amp; Sold <span id="l1-units-lbl">10,000</span></div>
+      <input type="range" id="l1-slider" min="1000" max="30000" step="500" value="10000" oninput="l1Update(this.value)">
+      <div class="sticks"><span>1,000</span><span>▲ BEP 4,000</span><span>15,000</span><span>30,000</span></div>
+    </div>
+
+    <div class="mg">
+      <div class="mc y"><div class="lbl">Sales</div><div class="val" id="l1-sales">₹50L</div></div>
+      <div class="mc b"><div class="lbl">Contribution</div><div class="val" id="l1-contrib">₹20L</div></div>
+      <div class="mc" id="l1-ebit-chip"><div class="lbl">EBIT</div><div class="val" id="l1-ebit">₹12L</div></div>
+      <div class="mc" id="l1-eat-chip"><div class="lbl">EAT</div><div class="val" id="l1-eat">₹7L</div></div>
+      <div class="mc p"><div class="lbl">EPS</div><div class="val" id="l1-eps">₹7.00</div></div>
+      <div class="mc o"><div class="lbl">DOL</div><div class="val" id="l1-dol">1.67×</div></div>
+    </div>
+
+    <table class="plt" id="l1-table">
+      <tr><td>Units Produced &amp; Sold</td><td id="t1-units">10,000</td></tr>
+      <tr><td>Selling Price / Unit</td><td>₹500</td></tr>
+      <tr class="rt"><td>💰 Sales Revenue</td><td id="t1-sales">₹50,00,000</td></tr>
+      <tr class="rdiv"><td>(−) Variable Cost / Unit</td><td>₹300</td></tr>
+      <tr><td>&nbsp;&nbsp;&nbsp;Total Variable Costs</td><td id="t1-vc">₹30,00,000</td></tr>
+      <tr class="rt"><td>📊 Contribution Margin</td><td id="t1-contrib">₹20,00,000</td></tr>
+      <tr class="rdiv"><td>&nbsp;&nbsp;&nbsp;↳ Per unit contribution</td><td>₹200</td></tr>
+      <tr><td>(−) Fixed Operating Costs</td><td>₹8,00,000</td></tr>
+      <tr class="re"><td>⚡ EBIT</td><td id="t1-ebit">₹12,00,000</td></tr>
+      <tr class="rdiv"><td>(−) Interest Expense</td><td>₹2,00,000</td></tr>
+      <tr><td>&nbsp;&nbsp;&nbsp;EBT</td><td id="t1-ebt">₹10,00,000</td></tr>
+      <tr><td>(−) Tax @ 30%</td><td id="t1-tax">₹3,00,000</td></tr>
+      <tr class="reat"><td>✅ EAT (Net Profit)</td><td id="t1-eat">₹7,00,000</td></tr>
+      <tr class="reps"><td>🌟 EPS</td><td id="t1-eps">₹7.00 per share</td></tr>
+    </table>
+
+    <div id="l1-insight" class="ins info" style="margin-top:14px">
+      <div class="ico">💡</div>
+      <div id="l1-insight-text">At 10,000 units NovaTech earns EPS of ₹7. Try the slider!</div>
+    </div>
+  </div>
+
+  <!-- Leverage ratios live -->
+  <div class="card">
+    <div class="card-title">📐 Leverage Ratios (Live)</div>
+    <div class="lb-wrap">
+      <div class="lb-lbl"><span>Operating Leverage (DOL)</span><span id="dol-val" style="color:var(--yellow)">1.67×</span></div>
+      <div class="lb"><div class="lb-fill" id="dol-bar" style="width:42%;background:linear-gradient(90deg,var(--yellow),var(--a1))"></div></div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:3px" id="dol-note">10% ↑ sales → 16.7% ↑ EBIT</div>
+    </div>
+    <div class="lb-wrap" style="margin-top:12px">
+      <div class="lb-lbl"><span>Financial Leverage (DFL)</span><span style="color:var(--purple)">1.20×</span></div>
+      <div class="lb"><div class="lb-fill" style="width:28%;background:linear-gradient(90deg,var(--purple),var(--a4))"></div></div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:3px">10% ↑ EBIT → 12% ↑ EPS (fixed interest: ₹2L)</div>
+    </div>
+    <div class="lb-wrap" style="margin-top:12px">
+      <div class="lb-lbl"><span>Combined Leverage (DCL)</span><span id="dcl-val" style="color:var(--green)">2.00×</span></div>
+      <div class="lb"><div class="lb-fill" id="dcl-bar" style="width:55%;background:linear-gradient(90deg,var(--green),var(--a2))"></div></div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:3px" id="dcl-note">10% ↑ sales → 20% ↑ EPS</div>
+    </div>
+  </div>
+
+  <!-- L1 Key Learning -->
+  <div class="card" style="border-color:rgba(247,201,72,.25)">
+    <div class="card-title">🧠 Level 1 Learning Outcomes</div>
+    <div class="ins ok"><div class="ico">✅</div><div><strong>Break-Even Point = 4,000 units.</strong> Below this, EBIT is negative. Fixed costs must be covered before any profit flows through.</div></div>
+    <div class="ins warn"><div class="ico">⚡</div><div><strong>Operating Leverage (DOL)</strong> amplifies both gains AND losses. High fixed costs = high DOL = volatile EBIT.</div></div>
+    <div class="ins info"><div class="ico">📈</div><div><strong>Every extra unit above BEP contributes ₹200 to EBIT.</strong> 10,000 units above BEP means ₹20L contribution — ₹8L fixed = ₹12L EBIT.</div></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="completeL1()">⚡ Advance to Level 2: Capital Structure →</button>
+  </div>
+</div>
+
+<!-- ══════════ LEVEL 2 ══════════ -->
+<div id="s-l2" class="screen">
+
+  <div class="level-hero" style="border-color:#3ee8b544">
+    <div class="lh-tag"><div class="dot" style="background:var(--a2)"></div>LEVEL 2 OF 3</div>
+    <h2 style="color:var(--a2)">⚡ Capital Structure Builder</h2>
+    <div class="sub">NovaTech Industries — Debt vs Equity Decision Simulator</div>
+    <div class="desc">Total Investment = <strong>₹10,00,000</strong> &nbsp;|&nbsp; Interest Rate on Debt = <strong>10%</strong> &nbsp;|&nbsp; Tax = <strong>50%</strong> &nbsp;|&nbsp; Equity Shares = scaled to equity amount<br><br>
+    Choose your <strong>Debt:Equity ratio</strong> and see how ROE and EPS change across <strong>High Profit, Low Profit, and Loss</strong> EBIT scenarios — exactly like the textbook table you studied.</div>
+  </div>
+
+  <!-- Debt ratio builder -->
+  <div class="card">
+    <div class="card-title">🏗️ Design Your Capital Structure</div>
+    <div class="sw">
+      <div class="slbl">🏦 Debt Proportion <span id="l2-debt-pct">50%</span> &nbsp;|&nbsp; Equity: <span id="l2-eq-pct">50%</span></div>
+      <input type="range" id="l2-slider" min="0" max="90" step="10" value="50" oninput="l2Update(this.value)">
+      <div class="sticks"><span>0% Debt</span><span>50% (Balanced)</span><span>90% Debt</span></div>
+    </div>
+    <div class="debt-bar-wrap">
+      <div class="debt-label"><span>Capital Structure</span><span id="l2-bar-label">₹5L Debt / ₹5L Equity</span></div>
+      <div class="debt-bar">
+        <div class="debt-seg d" id="l2-debt-seg" style="width:50%"><span id="l2-debt-seg-lbl">DEBT</span></div>
+        <div class="debt-seg e" id="l2-eq-seg" style="width:50%"><span id="l2-eq-seg-lbl">EQUITY</span></div>
+      </div>
+    </div>
+    <div class="mg" id="l2-params-row">
+      <div class="mc r"><div class="lbl">Debt Amount</div><div class="val" id="l2-debt-amt">₹5,00,000</div></div>
+      <div class="mc g"><div class="lbl">Equity Amount</div><div class="val" id="l2-eq-amt">₹5,00,000</div></div>
+      <div class="mc o"><div class="lbl">Interest (10%)</div><div class="val" id="l2-int-amt">₹50,000</div></div>
+      <div class="mc b"><div class="lbl">Equity Shares</div><div class="val" id="l2-shares">50,000</div></div>
+      <div class="mc p"><div class="lbl">D:E Ratio</div><div class="val" id="l2-de-ratio">1:1</div></div>
+    </div>
+  </div>
+
+  <!-- Three-scenario comparison table -->
+  <div class="card">
+    <div class="card-title">📊 Impact Across All 3 EBIT Scenarios</div>
+    <div class="stabs">
+      <button class="stab active" onclick="l2ShowTab('high',this)">📈 High Profit (EBIT ₹2L)</button>
+      <button class="stab" onclick="l2ShowTab('low',this)">📉 Low Profit (EBIT ₹1L)</button>
+      <button class="stab" onclick="l2ShowTab('loss',this)">🔴 Loss (EBIT −₹1.5L)</button>
+    </div>
+    <div id="l2-table-area"></div>
+  </div>
+
+  <!-- Three options comparison (replicating the image table) -->
+  <div class="card">
+    <div class="card-title">📋 Full Comparison: Options A, B &amp; C vs Your Choice</div>
+    <p style="color:var(--muted);font-size:.82rem;margin-bottom:14px">Total invested = ₹10,00,000 &nbsp;|&nbsp; Rate = 10% &nbsp;|&nbsp; Tax = 50%</p>
+
+    <div class="stabs" id="l2-full-tabs">
+      <button class="stab active" onclick="l2FullTab('high',this)">📈 Case 1: High Profit</button>
+      <button class="stab" onclick="l2FullTab('low',this)">📉 Case 2: Low Profit</button>
+      <button class="stab" onclick="l2FullTab('loss',this)">🔴 Case 3: Loss</button>
+    </div>
+    <div id="l2-full-table"></div>
+
+    <div id="l2-roe-grid" class="roe-grid" style="margin-top:14px"></div>
+  </div>
+
+  <!-- L2 Key Insights -->
+  <div class="card" style="border-color:rgba(62,232,181,.25)">
+    <div class="card-title">🧠 Level 2 Learning Outcomes</div>
+    <div class="ins ok"><div class="ico">📈</div><div><strong>High Profit + High Debt = Best ROE.</strong> When EBIT is high, the interest tax shield &amp; leverage amplify returns to equity holders. Option B (80% debt) gave ROE of 30%!</div></div>
+    <div class="ins warn"><div class="ico">📉</div><div><strong>Low Profit — All options give same ROE.</strong> When EBIT just covers interest at different structures, ROE equalises. Debt neutrality point!</div></div>
+    <div class="ins bad"><div class="ico">🔴</div><div><strong>Loss + High Debt = Worst ROE (−115%).</strong> Losses amplified by interest obligations devastate equity holders. Option B destroys maximum value in downturns.</div></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goToLevel(1)">← Back to Level 1</button>
+    <button class="btn btn-primary" onclick="completeL2()">💎 Advance to Level 3: Cost of Capital →</button>
+  </div>
+</div>
+
+<!-- ══════════ LEVEL 3 ══════════ -->
+<div id="s-l3" class="screen">
+
+  <div class="level-hero" style="border-color:#c084fc44">
+    <div class="lh-tag"><div class="dot" style="background:var(--purple)"></div>LEVEL 3 OF 3</div>
+    <h2 style="color:var(--purple)">💎 Cost of Capital &amp; WACC</h2>
+    <div class="sub">NovaTech Industries — Optimal Capital Structure Explorer</div>
+    <div class="desc">Now you understand what Debt &amp; Equity do to EPS and ROE — but what do they <em>cost</em>? Learn WACC (Weighted Average Cost of Capital) and discover why the <strong>optimal capital structure minimises WACC</strong> while maximising firm value.</div>
+  </div>
+
+  <!-- Concept: What is Cost of Capital -->
+  <div class="card">
+    <div class="card-title">📚 What Is Cost of Capital?</div>
+    <div class="fbox">
+      Cost of Equity (Ke) = Risk-Free Rate + Beta × Market Premium &nbsp;(simplified)<br>
+      Cost of Debt (Kd) = Interest Rate × (1 − Tax Rate) &nbsp;← Tax shields reduce cost<br>
+      <br>
+      WACC = Ke × (E/V) + Kd × (D/V)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;where V = D + E (total firm value)
+    </div>
+    <div class="ins info"><div class="ico">💡</div><div>WACC is the <strong>minimum return</strong> NovaTech must earn on its investments to satisfy both equity holders and debt holders. Projects must return MORE than WACC to create value.</div></div>
+  </div>
+
+  <!-- WACC Calculator -->
+  <div class="card">
+    <div class="card-title">🎛️ WACC Calculator — Adjust Capital Structure</div>
+
+    <div class="sw">
+      <div class="slbl">🏦 Debt Weight (D/V) <span id="l3-dw-lbl">50%</span></div>
+      <input type="range" id="l3-dw" min="0" max="90" step="5" value="50" oninput="l3Update()">
+      <div class="sticks"><span>0% Debt</span><span>Optimal Zone →</span><span>90% Debt</span></div>
+    </div>
+
+    <div class="sw">
+      <div class="slbl">📈 Cost of Equity (Ke) <span id="l3-ke-lbl">15%</span></div>
+      <input type="range" id="l3-ke" min="8" max="30" step="1" value="15" oninput="l3Update()">
+      <div class="sticks"><span>8% (Low risk)</span><span>15%</span><span>30% (High risk)</span></div>
+    </div>
+
+    <div class="sw">
+      <div class="slbl">💳 Cost of Debt / Interest (Kd before tax) <span id="l3-kd-lbl">10%</span></div>
+      <input type="range" id="l3-kd" min="6" max="20" step="1" value="10" oninput="l3Update()">
+      <div class="sticks"><span>6%</span><span>10%</span><span>20%</span></div>
+    </div>
+
+    <div class="wacc-panel">
+      <div style="text-align:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--muted);margin-bottom:6px">WEIGHTED AVERAGE COST OF CAPITAL</div>
+      <div class="wacc-dial-wrap">
+        <div class="wacc-dial" id="l3-dial">
+          <div class="wnum" id="l3-wacc-big">11.5%</div>
+          <div class="wlbl">WACC</div>
+        </div>
+      </div>
+
+      <div class="mg">
+        <div class="mc r"><div class="lbl">Debt Weight</div><div class="val" id="l3-dw-v">50%</div></div>
+        <div class="mc g"><div class="lbl">Equity Weight</div><div class="val" id="l3-ew-v">50%</div></div>
+        <div class="mc o"><div class="lbl">After-Tax Kd</div><div class="val" id="l3-kd-v">7%</div></div>
+        <div class="mc b"><div class="lbl">Ke</div><div class="val" id="l3-ke-v">15%</div></div>
+        <div class="mc p"><div class="lbl">WACC</div><div class="val" id="l3-wacc-v">11.5%</div></div>
+      </div>
+
+      <div id="l3-cost-items"></div>
+    </div>
+
+    <div id="l3-insight" class="ins info">
+      <div class="ico">💡</div>
+      <div id="l3-insight-text">Adjust the sliders to see WACC change</div>
+    </div>
+  </div>
+
+  <!-- WACC vs D/E Table -->
+  <div class="card">
+    <div class="card-title">📊 WACC Across Different D:E Ratios — NovaTech Scenario</div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Ke rises as debt increases (more financial risk). After-tax Kd = Kd×(1−0.30). Which structure minimises WACC?</p>
+    <div id="l3-wacc-table"></div>
+    <div id="l3-optimal-box" class="hl" style="margin-top:14px"></div>
+  </div>
+
+  <!-- Capital Structure Theory -->
+  <div class="card">
+    <div class="card-title">🧠 Three Capital Structure Theories</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+      <div style="background:var(--panel);border:1.5px solid rgba(247,201,72,.3);border-radius:14px;padding:16px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;color:var(--a1);margin-bottom:8px">🏛️ Net Income Approach</div>
+        <div style="font-size:.82rem;color:var(--muted);line-height:1.5">More debt = lower WACC = higher firm value. Optimal: 100% debt (theoretical). Ignores financial distress.</div>
+      </div>
+      <div style="background:var(--panel);border:1.5px solid rgba(62,232,181,.3);border-radius:14px;padding:16px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;color:var(--a2);margin-bottom:8px">⚖️ Trade-Off Theory</div>
+        <div style="font-size:.82rem;color:var(--muted);line-height:1.5">Optimal D:E where tax benefits of debt = cost of financial distress. WACC is U-shaped. There IS an optimal point!</div>
+      </div>
+      <div style="background:var(--panel);border:1.5px solid rgba(192,132,252,.3);border-radius:14px;padding:16px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;color:var(--purple);margin-bottom:8px">🚀 MM With Tax</div>
+        <div style="font-size:.82rem;color:var(--muted);line-height:1.5">Modigliani-Miller: Firm value rises with debt due to tax shield. Optimal value = Unlevered value + (Tax rate × Debt).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connecting all 3 levels -->
+  <div class="card" style="border-color:rgba(192,132,252,.25)">
+    <div class="card-title">🔗 Connecting All 3 Levels</div>
+    <div class="ins ok"><div class="ico">1️⃣</div><div><strong>Level 1 showed:</strong> Units sold → Contribution → EBIT. Fixed costs create operating leverage. High volume rewards high fixed-cost structures.</div></div>
+    <div class="ins warn"><div class="ico">2️⃣</div><div><strong>Level 2 showed:</strong> Same EBIT but different D:E ratios produce wildly different EAT, ROE, EPS. Financial leverage amplifies returns in good times, devastates in bad times.</div></div>
+    <div class="ins info"><div class="ico">3️⃣</div><div><strong>Level 3 shows:</strong> Every rupee of debt and equity has a cost. The CFO's job is to choose the D:E mix that minimises WACC — maximising firm value while managing distress risk.</div></div>
+    <div class="hl" style="margin-top:8px">
+      🎯 <strong>The Grand Insight:</strong> The <em>optimal capital structure</em> is the one where WACC is minimised. Too little debt = paying expensive equity cost unnecessarily. Too much debt = rising Ke and risk of financial distress both push WACC back up. The sweet spot is in between!
+    </div>
+  </div>
+
+  <!-- L3 Quiz -->
+  <div class="card">
+    <div class="card-title">🎯 Level 3 Quick Quiz</div>
+    <div id="l3-quiz-area"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goToLevel(2)">← Back to Level 2</button>
+    <button class="btn btn-primary" onclick="goFinal()">🏆 Final Report Card →</button>
+  </div>
+</div>
+
+<!-- ══════════ FINAL SCREEN ══════════ -->
+<div id="s-final" class="screen">
+  <div class="scoreboard">
+    <div style="font-size:3rem;margin-bottom:8px">🏆</div>
+    <h2>Mission Complete, <span id="fin-name">CFO</span>!</h2>
+    <div style="color:var(--muted);font-size:.88rem;margin:6px 0 4px">NovaTech Industries — Full Simulation Report</div>
+    <div style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--a2)" id="fin-details"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📌 Master Decision Framework</div>
+    <div class="dc-grid">
+      <div class="dc"><div class="q">📦 Operating Leverage Rule</div><div class="a" style="color:var(--a1)">Maximise volume above BEP → each unit contributes ₹200 pure EBIT</div></div>
+      <div class="dc"><div class="q">📈 Use HIGH Debt When…</div><div class="a" style="color:var(--green)">EBIT is consistently high — debt tax shield &amp; leverage amplify ROE</div></div>
+      <div class="dc"><div class="q">📉 Reduce Debt When…</div><div class="a" style="color:var(--yellow)">EBIT is volatile or cyclical — fixed interest eats slim margins</div></div>
+      <div class="dc"><div class="q">🔴 Avoid All Debt When…</div><div class="a" style="color:var(--red)">EBIT is negative or uncertain — interest deepens losses catastrophically</div></div>
+      <div class="dc"><div class="q">💎 WACC Rule</div><div class="a" style="color:var(--purple)">Minimise WACC = Maximise firm value. Balance tax shield vs distress risk</div></div>
+      <div class="dc"><div class="q">⚡ Combined Effect (DCL)</div><div class="a" style="color:var(--blue)">DCL = DOL × DFL. 10% sales rise → DCL × 10% EPS rise. Double-edged sword!</div></div>
+    </div>
+  </div>
+
+  <!-- EPS Target tool -->
+  <div class="card">
+    <div class="card-title">🎯 Reverse Engineering Tool — What Sales for Target EPS?</div>
+    <div class="sw">
+      <div class="slbl">Target EPS <span id="fin-eps-lbl">₹10.00</span></div>
+      <input type="range" id="fin-eps-slider" min="1" max="25" step=".5" value="10" oninput="finEpsCalc(this.value)">
+    </div>
+    <div id="fin-eps-result" class="hl"></div>
+  </div>
+
+  <!-- ROE comparison tool -->
+  <div class="card">
+    <div class="card-title">📊 Quick ROE Comparison (₹10L Total Capital, 50% tax)</div>
+    <div id="fin-roe-table"></div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <div style="font-size:2rem;margin-bottom:10px">🎓</div>
+    <div class="card-title" style="justify-content:center">Simulation Complete!</div>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:18px">You have mastered Operating Leverage, Financial Leverage &amp; Cost of Capital as CFO of NovaTech Industries.</p>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-secondary" onclick="restart()">🔄 Play Again</button>
+      <button class="btn btn-success" onclick="window.print()">🖨️ Print Report</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<script>
+// ════ STARS ════
+(()=>{
+  const c=document.getElementById('stars');
+  for(let i=0;i<90;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.2+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;--op:${(Math.random()*.55+.15).toFixed(2)};animation-delay:${(Math.random()*6).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ════ STATE ════
+let stu={name:'',roll:'',email:''};
+let levelsUnlocked={l1:false,l2:false,l3:false,fin:false};
+let l2CurrentScenario='high';
+let l2FullCurrentCase='high';
+let l3QuizDone=false;
+
+// ════ NAVIGATION ════
+const SCREENS=['reg','l1','l2','l3','final'];
+const PROG=[0,20,50,75,100];
+const LABELS=['Registration','Level 1: Operating Leverage','Level 2: Capital Structure','Level 3: Cost of Capital','Final Report'];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setProgress(idx){
+  document.getElementById('prog-fill').style.width=PROG[idx]+'%';
+  document.getElementById('prog-step').textContent=LABELS[idx];
+  document.getElementById('prog-pct').textContent=PROG[idx]+'%';
+}
+
+function updatePills(active){
+  ['reg','l1','l2','l3','fin'].forEach(id=>{
+    const p=document.getElementById('pill-'+id);
+    if(!p)return;
+    p.classList.remove('active','done','locked');
+    if(id===active)p.classList.add('active');
+    else if(levelsUnlocked[id]||id==='reg')p.classList.add('done');
+    else p.classList.add('locked');
+  });
+}
+
+function navTo(id){
+  if(id==='reg'||levelsUnlocked[id]||id==='final'&&levelsUnlocked.fin){
+    showScreen(id);
+  }
+}
+function navToLevel(n){
+  const ids=['','l1','l2','l3'];
+  if(levelsUnlocked[ids[n]]){showScreen(ids[n]);}
+}
+
+// ════ REGISTRATION ════
+function register(){
+  const n=document.getElementById('r-name').value.trim();
+  const r=document.getElementById('r-roll').value.trim();
+  const e=document.getElementById('r-email').value.trim();
+  if(!n||!r||!e){alert('Please fill all fields 🙏');return;}
+  if(!e.includes('@')){alert('Valid email needed 📧');return;}
+  stu={name:n,roll:r,email:e};
+  levelsUnlocked.l1=true;
+  updatePills('l1');
+  setProgress(1);
+  showScreen('l1');
+  setTimeout(()=>l1Update(10000),100);
+}
+
+// ════ LEVEL 1 ════
+const SP=500,VC=300,FC=800000,INT=200000,TAX1=0.30,SH=100000;
+
+function fmtL(v){return (v<0?'−₹':'₹')+Math.abs(v).toLocaleString('en-IN')+(v<0?' 📉':'')}
+function fmtM(v){return (v<0?'−':'')+'₹'+Math.abs(v/100000).toFixed(1)+'L'}
+function setSliderPct(el,mn,mx,val){el.style.setProperty('--pct',((val-mn)/(mx-mn)*100)+'%')}
+
+function l1Update(units){
+  units=parseInt(units);
+  setSliderPct(document.getElementById('l1-slider'),1000,30000,units);
+  document.getElementById('l1-units-lbl').textContent=units.toLocaleString('en-IN');
+  const sales=units*SP,tvc=units*VC,contrib=units*(SP-VC);
+  const ebit=contrib-FC,ebt=ebit-INT;
+  const tax=ebt>0?ebt*TAX1:0,eat=ebt-tax;
+  const eps=(eat/SH).toFixed(2);
+  const dfl=ebit!==0&&ebt!==0?Math.abs(ebit/ebt):999;
+
+  document.getElementById('t1-units').textContent=units.toLocaleString('en-IN');
+  document.getElementById('t1-sales').textContent=fmtL(sales);
+  document.getElementById('t1-vc').textContent=fmtL(tvc);
+  document.getElementById('t1-contrib').textContent=fmtL(contrib);
+  document.getElementById('t1-ebit').textContent=fmtL(ebit);
+  document.getElementById('t1-ebt').textContent=fmtL(ebt);
+  document.getElementById('t1-tax').textContent=ebt>0?'₹'+Math.round(tax).toLocaleString('en-IN'):'₹0';
+  document.getElementById('t1-eat').textContent=fmtL(eat);
+  document.getElementById('t1-eps').textContent=(eat<0?'₹'+eps+' 📉':'₹'+eps+' ✅')+' per share';
+
+  document.getElementById('l1-sales').textContent=fmtM(sales);
+  document.getElementById('l1-contrib').textContent=fmtM(contrib);
+  document.getElementById('l1-ebit').textContent=fmtM(ebit);
+  document.getElementById('l1-eat').textContent=fmtM(eat);
+  document.getElementById('l1-eps').textContent='₹'+eps;
+
+  const ec=document.getElementById('l1-ebit-chip'),ec2=document.getElementById('l1-eat-chip');
+  ec.className='mc '+(ebit<0?'r':ebit<200000?'y':'g');
+  ec2.className='mc '+(eat<0?'r':eat<200000?'y':'g');
+
+  const dol=ebit!==0?Math.abs(contrib/ebit):999;
+  const dcl=ebit!==0&&ebt!==0?Math.abs(contrib/ebt):999;
+  document.getElementById('l1-dol').textContent=(ebit===0||Math.abs(dol)>99?'∞':dol.toFixed(2))+'×';
+  document.getElementById('dol-val').textContent=(ebit===0?'∞':dol.toFixed(2))+'×';
+  document.getElementById('dcl-val').textContent=(ebt===0||Math.abs(dcl)>99?'∞':dcl.toFixed(2))+'×';
+  document.getElementById('dol-note').textContent=ebit>0?`10% ↑ sales → ${(dol*10).toFixed(1)}% ↑ EBIT`:'N/A — EBIT is negative';
+  document.getElementById('dcl-note').textContent=ebt>0?`10% ↑ sales → ${(dcl*10).toFixed(1)}% ↑ EPS`:'N/A';
+  const dolPct=Math.min(90,Math.max(5,dol*15));
+  const dclPct=Math.min(90,Math.max(5,dcl*12));
+  document.getElementById('dol-bar').style.width=dolPct+'%';
+  document.getElementById('dcl-bar').style.width=dclPct+'%';
+
+  let cls,txt;
+  if(ebit<0){cls='bad';txt=`🚨 At ${units.toLocaleString()} units, EBIT = ${fmtL(ebit)}. You're BELOW break-even (4,000 units). Fixed costs of ₹8L not covered yet. Interest still owed → EBT = ${fmtL(ebt)}.`;}
+  else if(ebt<=0){cls='warn';txt=`⚠️ EBIT is positive (₹${(ebit/100000).toFixed(1)}L) but interest wipes it out. EBT = ${fmtL(ebt)}. EPS = ₹${eps}. Increase volume above ${Math.ceil((FC+INT)/200).toLocaleString()} units.`;}
+  else if(parseFloat(eps)>12){cls='ok';txt=`🎉 Outstanding! At ${units.toLocaleString()} units, EPS = ₹${eps}. DOL = ${dol.toFixed(2)}× — operating leverage delivering exceptional returns!`;}
+  else{cls='info';txt=`📊 At ${units.toLocaleString()} units: EBIT ₹${(ebit/100000).toFixed(1)}L, EPS ₹${eps}. DOL = ${dol.toFixed(2)}× — every 10% sales rise → ${(dol*10).toFixed(1)}% EBIT rise!`;}
+  const ins=document.getElementById('l1-insight');
+  ins.className='ins '+cls;
+  document.getElementById('l1-insight-text').textContent=txt;
+}
+
+function completeL1(){levelsUnlocked.l2=true;goToLevel(2);}
+
+// ════ LEVEL 2 ════
+// Scenario params from uploaded image data
+// Total = 10,00,000; r=10%; tax=50%
+const L2_TOTAL=1000000;
+const L2_RATE=0.10;
+const L2_TAX=0.50;
+// Fixed options from table
+const L2_OPTIONS=[
+  {label:'Option A',debt:500000,equity:500000},
+  {label:'Option B',debt:800000,equity:200000},
+  {label:'Option C',debt:200000,equity:800000},
+];
+const L2_EBIT={high:200000,low:100000,loss:-150000};
+
+function l2Calc(debt,equity,ebit){
+  const interest=debt*L2_RATE;
+  const ebt=ebit-interest;
+  const tax=ebt>0?ebt*L2_TAX:0;
+  const eat=ebt-tax;
+  const shares=equity/10; // face value ₹10
+  const eps=eat/shares;
+  const roe=(eat/equity)*100;
+  return{interest,ebt,tax,eat,roe,eps,shares};
+}
+
+function l2Update(debtPct){
+  debtPct=parseInt(debtPct);
+  const eq=100-debtPct;
+  setSliderPct(document.getElementById('l2-slider'),0,90,debtPct);
+  document.getElementById('l2-debt-pct').textContent=debtPct+'%';
+  document.getElementById('l2-eq-pct').textContent=eq+'%';
+  const dAmt=L2_TOTAL*debtPct/100, eAmt=L2_TOTAL*eq/100;
+  document.getElementById('l2-debt-seg').style.width=Math.max(5,debtPct)+'%';
+  document.getElementById('l2-eq-seg').style.width=Math.max(5,eq)+'%';
+  document.getElementById('l2-debt-seg-lbl').textContent=debtPct>8?'DEBT':'';
+  document.getElementById('l2-eq-seg-lbl').textContent=eq>8?'EQUITY':'';
+  document.getElementById('l2-bar-label').textContent=`₹${(dAmt/100000).toFixed(1)}L Debt / ₹${(eAmt/100000).toFixed(1)}L Equity`;
+  document.getElementById('l2-debt-amt').textContent='₹'+dAmt.toLocaleString('en-IN');
+  document.getElementById('l2-eq-amt').textContent='₹'+eAmt.toLocaleString('en-IN');
+  document.getElementById('l2-int-amt').textContent='₹'+(dAmt*L2_RATE).toLocaleString('en-IN');
+  const shares=eAmt/10;
+  document.getElementById('l2-shares').textContent=shares.toLocaleString('en-IN');
+  const de=eq>0?(debtPct/eq).toFixed(1):'∞';
+  document.getElementById('l2-de-ratio').textContent=de+':1';
+  l2RenderTable(l2CurrentScenario,debtPct);
+  l2FullRender(l2FullCurrentCase);
+}
+
+function l2ShowTab(sc,btn){
+  l2CurrentScenario=sc;
+  document.querySelectorAll('#s-l2 .stabs:first-of-type .stab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  l2RenderTable(sc,parseInt(document.getElementById('l2-slider').value));
+}
+
+function l2RenderTable(sc,debtPct){
+  const ebit=L2_EBIT[sc];
+  const dAmt=L2_TOTAL*debtPct/100, eAmt=L2_TOTAL*(100-debtPct)/100;
+  const res=l2Calc(dAmt,eAmt,ebit);
+  const fR=v=>v<0?'('+Math.abs(v).toLocaleString('en-IN')+')':v.toLocaleString('en-IN');
+  const fC=v=>v<0?'var(--red)':v===0?'var(--yellow)':'var(--green)';
+  const scLabel={high:'High Profit',low:'Low Profit',loss:'Loss'};
+  const scIcon={high:'📈',low:'📉',loss:'🔴'};
+  const ebitStr=ebit<0?`(₹${Math.abs(ebit/100000).toFixed(1)}L)`:`₹${(ebit/100000).toFixed(1)}L`;
+
+  document.getElementById('l2-table-area').innerHTML=`
+    <div style="background:var(--panel);border-radius:14px;overflow:hidden;border:1px solid var(--border)">
+      <table class="ctbl">
+        <thead><tr class="thead">
+          <th style="text-align:left">Item</th>
+          <th>Your Structure (${debtPct}% Debt)</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Debt Amount</td><td>₹${dAmt.toLocaleString('en-IN')}</td></tr>
+          <tr><td>Equity Amount</td><td>₹${eAmt.toLocaleString('en-IN')}</td></tr>
+          <tr><td>Interest @ 10%</td><td>₹${res.interest.toLocaleString('en-IN')}</td></tr>
+          <tr class="thighlight"><td>${scIcon[sc]} EBIT (${scLabel[sc]})</td><td style="color:${ebit<0?'var(--red)':'var(--green)'}">${ebitStr}</td></tr>
+          <tr><td>(−) Interest</td><td>₹${res.interest.toLocaleString('en-IN')}</td></tr>
+          <tr><td>EBT</td><td style="color:${fC(res.ebt)}">${fR(res.ebt)}</td></tr>
+          <tr><td>Tax @ 50%</td><td>${res.tax.toLocaleString('en-IN')}</td></tr>
+          <tr><td style="color:var(--green);font-weight:700">EAT</td><td style="color:${fC(res.eat)};font-weight:700">${fR(res.eat)}</td></tr>
+          <tr><td>Equity Shares (FV ₹10)</td><td>${res.shares.toLocaleString('en-IN')}</td></tr>
+          <tr class="troe"><td style="color:var(--purple);font-weight:700">ROE %</td><td style="color:${fC(res.roe)};font-weight:900">${res.roe.toFixed(2)}%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function l2FullTab(sc,btn){
+  l2FullCurrentCase=sc;
+  document.querySelectorAll('#l2-full-tabs .stab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  l2FullRender(sc);
+}
+
+function l2FullRender(sc){
+  const ebit=L2_EBIT[sc];
+  const rows=L2_OPTIONS.map(o=>{
+    const r=l2Calc(o.debt,o.equity,ebit);
+    return{...o,...r};
+  });
+  const fN=v=>v<0?`<span style="color:var(--red)">(${Math.abs(v).toLocaleString('en-IN')})</span>`:`<span>${v.toLocaleString('en-IN')}</span>`;
+  const fR=v=>v<0?`<span style="color:var(--red)">${v.toFixed(2)}%</span>`:`<span style="color:var(--green)">${v.toFixed(2)}%</span>`;
+  const ebitFmt=ebit<0?`<span style="color:var(--red)">(${Math.abs(ebit).toLocaleString()})</span>`:`<span style="color:var(--green)">${ebit.toLocaleString()}</span>`;
+  const maxRoe=Math.max(...rows.map(r=>r.roe));
+
+  document.getElementById('l2-full-table').innerHTML=`
+    <div style="overflow-x:auto"><table class="ctbl">
+      <thead><tr class="thead">
+        <th style="text-align:left">Item</th>
+        <th>Option A<br><small style="color:var(--muted);font-weight:400">₹5L Debt / ₹5L Eq</small></th>
+        <th>Option B<br><small style="color:var(--muted);font-weight:400">₹8L Debt / ₹2L Eq</small></th>
+        <th>Option C<br><small style="color:var(--muted);font-weight:400">₹2L Debt / ₹8L Eq</small></th>
+      </tr></thead>
+      <tbody>
+        <tr><td>Interest</td>${rows.map(r=>`<td>${r.interest.toLocaleString()}</td>`).join('')}</tr>
+        <tr class="thighlight"><td>EBIT</td>${rows.map(()=>`<td>${ebitFmt}</td>`).join('')}</tr>
+        <tr><td>EBT</td>${rows.map(r=>`<td>${fN(r.ebt)}</td>`).join('')}</tr>
+        <tr><td>Tax (50%)</td>${rows.map(r=>`<td>${r.tax.toLocaleString()}</td>`).join('')}</tr>
+        <tr><td style="color:var(--green);font-weight:700">EAT</td>${rows.map(r=>`<td>${fN(r.eat)}</td>`).join('')}</tr>
+        <tr class="troe"><td style="color:var(--purple);font-weight:700">ROE %</td>${rows.map(r=>`<td>${fR(r.roe)}</td>`).join('')}</tr>
+        <tr><td>Winner?</td>${rows.map(r=>`<td>${r.roe===maxRoe&&maxRoe>-999?'⭐ Best':'—'}</td>`).join('')}</tr>
+      </tbody>
+    </table></div>
+  `;
+
+  // ROE cards
+  const styleMap=['warn','bad','good'];
+  const sorted=[...rows].sort((a,b)=>b.roe-a.roe);
+  document.getElementById('l2-roe-grid').innerHTML=rows.map((r,i)=>{
+    const cl=r.roe===Math.max(...rows.map(x=>x.roe))?'best':r.roe===Math.min(...rows.map(x=>x.roe))?'worst':'mid';
+    return`<div class="roe-card ${cl}">
+      <h4>${r.label}</h4>
+      <div style="font-size:.72rem;color:var(--muted)">D:E = ₹${r.debt/100000}L : ₹${r.equity/100000}L</div>
+      <div class="big" style="color:${r.roe<0?'var(--red)':r.roe>15?'var(--green)':'var(--yellow)'}">${r.roe.toFixed(2)}%</div>
+      <div style="font-size:.72rem;color:var(--muted)">EAT: ${r.eat<0?'('+Math.abs(r.eat/1000).toFixed(0)+'K)':r.eat/1000+'K'}</div>
+      <div class="roe-badge" style="background:${cl==='best'?'rgba(62,232,181,.15)':cl==='worst'?'rgba(255,107,107,.15)':'rgba(247,201,72,.15)'};color:${cl==='best'?'var(--green)':cl==='worst'?'var(--red)':'var(--yellow)'}">${cl==='best'?'⭐ Best ROE':cl==='worst'?'⚠️ Worst ROE':'Middle'}</div>
+    </div>`;
+  }).join('');
+}
+
+function completeL2(){levelsUnlocked.l3=true;goToLevel(3);}
+
+// ════ LEVEL 3 ════
+function l3Update(){
+  const dw=parseInt(document.getElementById('l3-dw').value);
+  const ke=parseInt(document.getElementById('l3-ke').value);
+  const kd=parseInt(document.getElementById('l3-kd').value);
+  const ew=100-dw;
+  setSliderPct(document.getElementById('l3-dw'),0,90,dw);
+  setSliderPct(document.getElementById('l3-ke'),8,30,ke);
+  setSliderPct(document.getElementById('l3-kd'),6,20,kd);
+  document.getElementById('l3-dw-lbl').textContent=dw+'%';
+  document.getElementById('l3-ke-lbl').textContent=ke+'%';
+  document.getElementById('l3-kd-lbl').textContent=kd+'%';
+  document.getElementById('l3-dw-v').textContent=dw+'%';
+  document.getElementById('l3-ew-v').textContent=ew+'%';
+
+  const kdAt=kd*(1-0.30); // after tax (30% corporate tax)
+  const wacc=(ke*ew/100)+(kdAt*dw/100);
+
+  document.getElementById('l3-kd-v').textContent=kdAt.toFixed(1)+'%';
+  document.getElementById('l3-ke-v').textContent=ke+'%';
+  document.getElementById('l3-wacc-v').textContent=wacc.toFixed(2)+'%';
+  document.getElementById('l3-wacc-big').textContent=wacc.toFixed(2)+'%';
+
+  // Dial rotation
+  const rotDeg=Math.min(320,wacc*12);
+  document.getElementById('l3-dial').style.setProperty('--rot', rotDeg+'deg');
+
+  document.getElementById('l3-cost-items').innerHTML=`
+    <div class="cost-item"><span class="name">Equity Component</span><span class="formula">Ke × (E/V) = ${ke}% × ${ew}%</span><span class="value" style="color:var(--green)">${(ke*ew/100).toFixed(2)}%</span></div>
+    <div class="cost-item"><span class="name">Debt Component</span><span class="formula">Kd(1−t) × (D/V) = ${kdAt.toFixed(1)}% × ${dw}%</span><span class="value" style="color:var(--red)">${(kdAt*dw/100).toFixed(2)}%</span></div>
+    <div class="cost-item" style="border-top:2px solid var(--border);padding-top:12px"><span class="name" style="color:var(--a2);font-weight:700">WACC</span><span class="formula">Sum of above</span><span class="value" style="color:var(--a2);font-size:1.2rem">${wacc.toFixed(2)}%</span></div>
+  `;
+
+  let cls,txt;
+  if(dw===0){cls='info';txt='💡 100% Equity: No interest cost but equity is expensive. WACC = Ke = '+ke+'%. Consider if affordable debt can reduce WACC.';}
+  else if(dw>=80){cls='bad';txt='🚨 Very high debt ('+dw+'%)! Risk of financial distress is rising. Ke will be pushed higher by investors demanding higher returns. WACC may actually RISE here.';}
+  else if(wacc<10){cls='ok';txt='✅ WACC of '+wacc.toFixed(2)+'% is low — good capital structure! Projects earning above '+wacc.toFixed(2)+'% will create value for NovaTech.';}
+  else{cls='warn';txt='⚡ WACC = '+wacc.toFixed(2)+'%. Adjust Debt:Equity ratio to find the minimum WACC point — that is your optimal capital structure!';}
+  const ins=document.getElementById('l3-insight');
+  ins.className='ins '+cls;
+  document.getElementById('l3-insight-text').textContent=txt;
+
+  l3BuildWaccTable();
+}
+
+function l3BuildWaccTable(){
+  // Scenario: as D/V rises, Ke rises (financial risk premium) and Kd also rises
+  const scenarios=[
+    {dv:0, ke:12, kd:8},
+    {dv:10,ke:12,kd:8},
+    {dv:20,ke:13,kd:8.5},
+    {dv:30,ke:14,kd:9},
+    {dv:40,ke:15,kd:9.5},
+    {dv:50,ke:16,kd:10},
+    {dv:60,ke:18,kd:11},
+    {dv:70,ke:21,kd:12.5},
+    {dv:80,ke:25,kd:14},
+    {dv:90,ke:32,kd:17},
+  ];
+  scenarios.forEach(s=>{
+    const ev=100-s.dv;
+    const kdAt=s.kd*(1-0.30);
+    s.wacc=(s.ke*ev/100)+(kdAt*s.dv/100);
+  });
+  const minWacc=Math.min(...scenarios.map(s=>s.wacc));
+  const optimal=scenarios.find(s=>s.wacc===minWacc);
+
+  const rows=scenarios.map(s=>{
+    const isOpt=Math.abs(s.wacc-minWacc)<0.01;
+    return`<tr ${isOpt?'class="winner"':''}>
+      <td>${s.dv}:${100-s.dv}</td>
+      <td>${s.ke}%</td>
+      <td>${s.kd}%</td>
+      <td>${(s.kd*0.70).toFixed(1)}%</td>
+      <td style="color:${s.wacc===minWacc?'var(--green)':s.wacc>minWacc+2?'var(--red)':'var(--yellow)'};font-weight:${isOpt?700:400}">${s.wacc.toFixed(2)}% ${isOpt?'⭐':''}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('l3-wacc-table').innerHTML=`
+    <div style="overflow-x:auto"><table class="ctbl">
+      <thead><tr class="thead">
+        <th style="text-align:left">D/V : E/V</th><th>Ke</th><th>Kd</th><th>Kd(1−t)</th><th>WACC</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  `;
+  document.getElementById('l3-optimal-box').innerHTML=`
+    <strong>⭐ Optimal Capital Structure for NovaTech:</strong> D/V = ${optimal.dv}% / E/V = ${100-optimal.dv}%<br>
+    Ke = ${optimal.ke}% &nbsp;|&nbsp; Kd(after tax) = ${(optimal.kd*0.70).toFixed(1)}% &nbsp;|&nbsp; <strong style="color:var(--green)">Minimum WACC = ${optimal.wacc.toFixed(2)}%</strong><br>
+    At this point, the tax benefit of debt exactly balances the rising cost of equity from financial risk.<br>
+    Any project returning more than <strong style="color:var(--a1)">${optimal.wacc.toFixed(2)}%</strong> will create shareholder value for NovaTech! 🚀
+  `;
+}
+
+// L3 Quiz
+const L3Q=[
+  {q:'📊 If WACC = 12% and a project returns 10%, what happens?',opts:['Project creates value','Project destroys value','Project is break-even','Cannot determine'],ans:1,exp:'Projects must earn MORE than WACC. At 10% < 12% WACC, the project destroys shareholder value.'},
+  {q:'💳 After-tax cost of debt = 10% × (1 − 30% tax) = ?',opts:['10%','7%','3%','13%'],ans:1,exp:'Kd(after tax) = Kd × (1−t) = 10% × 0.70 = 7%. Interest is tax-deductible, reducing the effective cost of debt.'},
+  {q:'⚡ What happens to WACC if you keep increasing debt beyond the optimal point?',opts:['WACC keeps falling','WACC stays constant','WACC starts rising','WACC becomes negative'],ans:2,exp:'Beyond optimal, rising financial risk forces Ke higher and eventually Kd rises too — WACC increases again. This is the Trade-Off Theory!'},
+];
+let l3QIdx=0,l3QScore=0;
+
+function renderL3Quiz(){
+  if(l3QuizDone){document.getElementById('l3-quiz-area').innerHTML='<div class="ins ok"><div class="ico">✅</div><div>Quiz complete! You scored '+l3QScore+'/'+L3Q.length+'</div></div>';return;}
+  if(l3QIdx>=L3Q.length){
+    l3QuizDone=true;
+    const pct=Math.round(l3QScore/L3Q.length*100);
+    document.getElementById('l3-quiz-area').innerHTML=`
+      <div class="ins ok"><div class="ico">🎓</div><div><strong>Level 3 Quiz Done! Score: ${l3QScore}/${L3Q.length} (${pct}%)</strong><br>
+      ${pct>=67?'Excellent grasp of WACC and capital structure theory!':'Review the WACC table and the three theories above.'}</div></div>`;
+    return;
+  }
+  const q=L3Q[l3QIdx];
+  const letters=['A','B','C','D'];
+  document.getElementById('l3-quiz-area').innerHTML=`
+    <div style="font-weight:700;margin-bottom:14px;font-size:.95rem">${q.q}</div>
+    ${q.opts.map((o,i)=>`<div class="qopt" onclick="l3Ans(${i})" id="l3q-${i}"><div class="ql">${letters[i]}</div><div>${o}</div></div>`).join('')}
+    <div id="l3q-fb" style="display:none;margin-top:10px"></div>
+    <div id="l3q-nxt" style="display:none;margin-top:10px"><button class="btn btn-primary" onclick="l3Next()">Next →</button></div>
+  `;
+}
+
+function l3Ans(idx){
+  const q=L3Q[l3QIdx];
+  document.querySelectorAll('.qopt').forEach(o=>o.style.pointerEvents='none');
+  document.getElementById('l3q-'+q.ans).classList.add('correct');
+  if(idx!==q.ans)document.getElementById('l3q-'+idx).classList.add('wrong');
+  else l3QScore++;
+  document.getElementById('l3q-fb').style.display='block';
+  document.getElementById('l3q-fb').innerHTML=`<div class="ins ${idx===q.ans?'ok':'bad'}"><div class="ico">${idx===q.ans?'🎉':'❌'}</div><div>${q.exp}</div></div>`;
+  document.getElementById('l3q-nxt').style.display='block';
+}
+function l3Next(){l3QIdx++;renderL3Quiz();}
+
+function goToLevel(n){
+  const m={1:'l1',2:'l2',3:'l3'};
+  showScreen(m[n]);
+  setProgress(n);
+  updatePills(m[n]);
+  if(n===2){setTimeout(()=>{l2Update(50);l2FullRender('high');},100);}
+  if(n===3){setTimeout(()=>{l3Update();renderL3Quiz();l3BuildWaccTable();},100);}
+}
+
+function completeL2(){levelsUnlocked.l3=true;goToLevel(3);}
+
+// ════ FINAL ════
+function goFinal(){
+  levelsUnlocked.fin=true;
+  updatePills('fin');
+  setProgress(4);
+  showScreen('final');
+  document.getElementById('fin-name').textContent=stu.name||'CFO';
+  document.getElementById('fin-details').textContent=`${stu.roll} · ${stu.email}`;
+  finEpsCalc(10);
+  renderFinalRoe();
+}
+
+function finEpsCalc(targetEps){
+  targetEps=parseFloat(targetEps);
+  setSliderPct(document.getElementById('fin-eps-slider'),1,25,targetEps);
+  document.getElementById('fin-eps-lbl').textContent='₹'+targetEps.toFixed(2);
+  const targetEAT=targetEps*SH;
+  const targetEBT=targetEAT/(1-TAX1);
+  const targetEBIT=targetEBT+INT;
+  const targetC=targetEBIT+FC;
+  const targetU=Math.ceil(targetC/200);
+  document.getElementById('fin-eps-result').innerHTML=`
+    🎯 <strong>To achieve EPS = ₹${targetEps.toFixed(2)}:</strong><br>
+    EAT needed: ₹${(targetEAT/100000).toFixed(2)}L &nbsp;→&nbsp; EBT (÷0.70): ₹${(targetEBT/100000).toFixed(2)}L<br>
+    EBIT needed (+₹2L interest): ₹${(targetEBIT/100000).toFixed(2)}L<br>
+    Contribution needed (+₹8L fixed): ₹${(targetC/100000).toFixed(2)}L<br>
+    ∴ <strong style="color:var(--a1)">Units = ${targetU.toLocaleString('en-IN')}</strong> &nbsp;|&nbsp; Sales = <strong style="color:var(--green)">₹${(targetU*500/100000).toFixed(1)}L</strong>
+  `;
+}
+
+function renderFinalRoe(){
+  const cases=['High (₹2L)','Low (₹1L)','Loss (−₹1.5L)'];
+  const ebits=[200000,100000,-150000];
+  const opts=L2_OPTIONS;
+  let html=`<div style="overflow-x:auto"><table class="ctbl">
+    <thead><tr class="thead"><th style="text-align:left">EBIT Case</th>
+    ${opts.map(o=>`<th>${o.label}<br><small style="color:var(--muted);font-weight:400">D:E ₹${o.debt/100000}L:₹${o.equity/100000}L</small></th>`).join('')}
+    </tr></thead><tbody>`;
+  ebits.forEach((ebit,i)=>{
+    const roes=opts.map(o=>l2Calc(o.debt,o.equity,ebit).roe);
+    const maxR=Math.max(...roes);
+    html+=`<tr><td style="font-weight:700">${cases[i]}</td>
+    ${roes.map(r=>`<td style="color:${r<0?'var(--red)':r===maxR?'var(--green)':'var(--yellow)'};font-weight:${r===maxR?700:400}">${r.toFixed(2)}% ${r===maxR?'⭐':''}</td>`).join('')}
+    </tr>`;
+  });
+  html+='</tbody></table></div>';
+  document.getElementById('fin-roe-table').innerHTML=html;
+}
+
+function restart(){
+  stu={};levelsUnlocked={l1:false,l2:false,l3:false,fin:false};
+  l3QuizDone=false;l3QIdx=0;l3QScore=0;
+  document.getElementById('r-name').value='';
+  document.getElementById('r-roll').value='';
+  document.getElementById('r-email').value='';
+  ['pill-reg','pill-l1','pill-l2','pill-l3','pill-fin'].forEach(id=>{
+    const p=document.getElementById(id);
+    p.className='lpill locked';
+  });
+  document.getElementById('pill-reg').classList.remove('locked');
+  setProgress(0);
+  showScreen('reg');
+}
+
+// ════ INIT ════
+window.addEventListener('load',()=>{
+  l1Update(10000);
+  l2Update(50);
+  l2FullRender('high');
+  l3Update();
+  renderL3Quiz();
+  // pill for reg
+  document.getElementById('pill-reg').classList.remove('locked');
+  document.getElementById('pill-reg').classList.add('active');
+});
+</script>
+</body>
+</html>
